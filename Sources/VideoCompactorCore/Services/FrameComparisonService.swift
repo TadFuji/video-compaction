@@ -38,13 +38,18 @@ public enum FrameComparisonService {
             compFrame.path
         ]
 
-        _ = try await ProcessRunner.runChecked(executable: resolvedTools.ffmpegURL, arguments: origArgs)
-        _ = try await ProcessRunner.runChecked(executable: resolvedTools.ffmpegURL, arguments: compArgs)
+        do {
+            _ = try await ProcessRunner.runChecked(executable: resolvedTools.ffmpegURL, arguments: origArgs)
+            _ = try await ProcessRunner.runChecked(executable: resolvedTools.ffmpegURL, arguments: compArgs)
 
-        return FrameComparisonPair(
-            originalFrameURL: origFrame,
-            compressedFrameURL: compFrame,
-            timestampSeconds: timestampSeconds
-        )
+            return FrameComparisonPair(
+                originalFrameURL: origFrame,
+                compressedFrameURL: compFrame,
+                timestampSeconds: timestampSeconds
+            )
+        } catch {
+            try? fileManager.removeItem(at: tempDir)
+            throw error
+        }
     }
 }

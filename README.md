@@ -12,21 +12,32 @@
 
 ---
 
-## 起動方法
+## 動作要件
 
-### 方法 1: ビルド済みアプリから起動する（おすすめ）
-
-1. Finder で `/Volumes/ROCKET_XTRM/coding/video-compaction/dist` フォルダを開きます。
-2. `VideoCompactor.app`（画面表示名: **動画極限圧縮**）をダブルクリックして起動します。
-   - Applications フォルダへドラッグ＆ドロップして常用することもできます。
-
-### 方法 2: ターミナルからビルドし直して起動する
+- **OS**: macOS 14.0（Sonoma）以降（Apple Silicon Mac 推奨）
+- **ビルドツール**: Xcode または Xcode Command Line Tools（Swift 5.10 以降）
+  - 未導入の場合は `xcode-select --install` でインストールできます。
+- **FFmpeg（外部コマンド）**: Homebrew 版 `ffmpeg`（`libx264` / `libx265` / `libsvtav1` / `libvmaf` / `libopus` / `aac_at` 有効ビルド）
 
 ```bash
-cd /Volumes/ROCKET_XTRM/coding/video-compaction
-./scripts/build_app.sh
-open /Volumes/ROCKET_XTRM/coding/video-compaction/dist/VideoCompactor.app
+brew install ffmpeg
 ```
+
+---
+
+## インストール・ビルド・起動方法
+
+`dist/` フォルダ内のアプリバンドルはローカル環境でソースからビルドします。
+
+```bash
+git clone https://github.com/TadFuji/video-compaction.git
+cd video-compaction
+./scripts/build_app.sh
+open dist/VideoCompactor.app
+```
+
+- `build_app.sh` はリリース版バイナリをコンパイルし、アプリアイコンを生成して `dist/VideoCompactor.app`（表示名: **動画極限圧縮**）を作成し、ローカル実行用のアドホック署名（`codesign --sign -`）を行います。
+- Finder で `dist/VideoCompactor.app` を「アプリケーション」フォルダへドラッグ＆ドロップして常用することもできます（ローカルでアドホック署名されたアプリのため、他の Mac へそのままコピーした場合は Gatekeeper の確認が出る場合があります）。
 
 ---
 
@@ -45,18 +56,21 @@ open /Volumes/ROCKET_XTRM/coding/video-compaction/dist/VideoCompactor.app
 
 | モード名 | 動画・音声形式 | X（旧Twitter） | Facebook | YouTube | 特徴 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **SNS 全対応（標準）** | MP4 (H.264 + AAC) | 対応 | 対応 | 対応 | どの SNS にもそのまま投稿できる汎用形式 |
-| **YouTube・保存用 極限最小** | MP4 (AV1 10-bit + Opus) | 非対応 | 非対応 | 対応 | ファイルサイズ最小・保存用に最適 |
+| **SNS 全対応（標準）** | MP4 (H.264 + AAC) | 対応 | 対応 | 対応 | 汎用性の高い H.264 + AAC 形式 |
+| **YouTube・保存用 極限最小** | MP4 (AV1 10-bit + Opus) | 非対応 | 非推奨（一部非対応） | 対応 | ファイルサイズ最小・保存用に最適 |
 | **YouTube・Apple 高効率** | MP4 (HEVC 10-bit + AAC) | 一部非対応 | 制限あり | 対応 | Mac/iPhone 互換・HDR の色域維持に最適 |
+
+> **注意**: 上表は動画・音声の**コーデックおよびコンテナ形式上の互換性**です。各 SNS 独自の最大解像度・最大再生時間・最大ファイルサイズ・HDR 制限などは別途各サービスの仕様に従います。
 
 ---
 
-## 動作要件とトラブル対処
+## トラブル対処
 
-- **対応 OS**: macOS 14.0 以降（Apple Silicon Mac 最適化）
-- **必要な外部ツール**: Homebrew 版 `ffmpeg`（`libsvtav1` / `libx264` / `libx265` / `libvmaf` / `libopus` 有効ビルド）
-  - もしアプリ上部に「ffmpeg が見つかりませんでした」と表示された場合は、ターミナルで以下を実行してください。
+- アプリ上部に「ffmpeg が見つかりませんでした」と表示された場合は、ターミナルで `brew install ffmpeg` を実行したあと、アプリ内の「再確認」ボタンをクリックしてください。
+- 自動テストを実行する場合はリポジトリ直下で `swift test` を実行します（テスト実行時に `ffmpeg` を使って一時テスト動画を自動生成・検証します）。
 
-```bash
-brew install ffmpeg
-```
+---
+
+## ライセンス
+
+[MIT License](LICENSE)（本アプリは `ffmpeg` / `ffprobe` をリンクせず外部プロセスとして呼び出します）

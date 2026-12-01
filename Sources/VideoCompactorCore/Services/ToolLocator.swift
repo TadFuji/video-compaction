@@ -94,6 +94,11 @@ public enum ToolLocator {
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: ":", with: "\\:")
             .replacingOccurrences(of: "'", with: "\\'")
+            .replacingOccurrences(of: ",", with: "\\,")
+            .replacingOccurrences(of: ";", with: "\\;")
+            .replacingOccurrences(of: "[", with: "\\[")
+            .replacingOccurrences(of: "]", with: "\\]")
+            .replacingOccurrences(of: "=", with: "\\=")
     }
 
     private static func findExecutable(

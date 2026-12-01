@@ -81,7 +81,7 @@ public enum CompressionEngine {
         )
         onMediaInfo?(mediaInfo)
 
-        if settings.profile == .snsUniversal && mediaInfo.hasOddCodedDimensions {
+        if mediaInfo.hasOddCodedDimensions {
             throw MediaProbeError.oddDimensionsForYUV420(
                 width: mediaInfo.codedWidth,
                 height: mediaInfo.codedHeight

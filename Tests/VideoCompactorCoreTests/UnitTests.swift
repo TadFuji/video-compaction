@@ -195,4 +195,36 @@ final class UnitTests: XCTestCase {
             XCTAssertTrue(fourKModel.contains("vmaf_4k_v0.6.1.json"))
         }
     }
+
+    func testFilterValueEscapesSpecialCharacters() {
+        let raw = #"/tmp/a\b:c'd,e;f[g]h=i.json"#
+        let escaped = ToolLocator.escapeFilterValue(raw)
+        XCTAssertEqual(escaped, #"/tmp/a\\b\:c\'d\,e\;f\[g\]h\=i.json"#)
+    }
+
+    func testOddDimensionsFlagDetectsOddWidthOrHeight() {
+        let oddWidth = MediaInfo(
+            url: URL(fileURLWithPath: "/tmp/odd.mp4"),
+            fileSize: 1000,
+            duration: 5.0,
+            formatName: "mp4",
+            videoCodec: "h264",
+            pixelFormat: "yuv444p",
+            codedWidth: 641,
+            codedHeight: 480,
+            rotation: 0,
+            displayWidth: 641,
+            displayHeight: 480,
+            sampleAspectRatio: "1:1",
+            avgFrameRate: 30.0,
+            rFrameRate: 30.0,
+            avgFrameRateString: "30/1",
+            isVFR: false,
+            frameCount: 150,
+            videoBitRate: 500_000,
+            colorInfo: ColorInfo(),
+            audio: nil
+        )
+        XCTAssertTrue(oddWidth.hasOddCodedDimensions)
+    }
 }
