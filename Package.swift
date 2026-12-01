@@ -1,0 +1,35 @@
+// swift-tools-version: 5.10
+import PackageDescription
+
+let package = Package(
+    name: "VideoCompactor",
+    platforms: [
+        .macOS(.v14)
+    ],
+    products: [
+        .library(
+            name: "VideoCompactorCore",
+            targets: ["VideoCompactorCore"]
+        ),
+        .executable(
+            name: "VideoCompactorApp",
+            targets: ["VideoCompactorApp"]
+        )
+    ],
+    targets: [
+        .target(
+            name: "VideoCompactorCore",
+            path: "Sources/VideoCompactorCore"
+        ),
+        .executableTarget(
+            name: "VideoCompactorApp",
+            dependencies: ["VideoCompactorCore"],
+            path: "Sources/VideoCompactorApp"
+        ),
+        .testTarget(
+            name: "VideoCompactorCoreTests",
+            dependencies: ["VideoCompactorCore"],
+            path: "Tests/VideoCompactorCoreTests"
+        )
+    ]
+)
