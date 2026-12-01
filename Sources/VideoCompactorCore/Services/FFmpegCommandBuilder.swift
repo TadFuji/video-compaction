@@ -18,7 +18,7 @@ public enum FFmpegCommandBuilder {
         mediaInfo: MediaInfo,
         outputURL: URL
     ) -> [String] {
-        var args = ["-y", "-hide_banner", "-loglevel", "error"]
+        var args = ["-y", "-nostdin", "-hide_banner", "-loglevel", "error"]
         if let startSeconds, startSeconds > 0 {
             args += ["-ss", String(format: "%.3f", startSeconds)]
         }
@@ -50,7 +50,7 @@ public enum FFmpegCommandBuilder {
         outputURL: URL
     ) -> [String] {
         var args = [
-            "-y", "-hide_banner", "-loglevel", "error",
+            "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
             "-i", referenceClipURL.path,
             "-map", "0:v:0",
             "-an",
@@ -75,7 +75,7 @@ public enum FFmpegCommandBuilder {
         outputURL: URL
     ) -> (arguments: [String], audioNote: String?) {
         var args = [
-            "-y", "-hide_banner", "-loglevel", "error",
+            "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
             "-progress", "pipe:1", "-nostats",
             "-i", sourceURL.path,
             "-map", "0:v:0"
@@ -134,7 +134,7 @@ public enum FFmpegCommandBuilder {
         let filterComplex = "[0:v]setpts=PTS-STARTPTS[dist];[1:v]setpts=PTS-STARTPTS[ref];[dist][ref]\(libvmafFilter)"
 
         return [
-            "-hide_banner", "-loglevel", "error",
+            "-nostdin", "-hide_banner", "-loglevel", "error",
             "-i", distortedURL.path,
             "-i", referenceURL.path,
             "-lavfi", filterComplex,

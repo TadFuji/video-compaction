@@ -24,14 +24,14 @@ public enum FrameComparisonService {
         let timeStr = String(format: "%.3f", max(0.0, timestampSeconds))
 
         let origArgs = [
-            "-y", "-hide_banner", "-loglevel", "error",
+            "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
             "-ss", timeStr,
             "-i", originalURL.path,
             "-frames:v", "1",
             origFrame.path
         ]
         let compArgs = [
-            "-y", "-hide_banner", "-loglevel", "error",
+            "-y", "-nostdin", "-hide_banner", "-loglevel", "error",
             "-ss", timeStr,
             "-i", compressedURL.path,
             "-frames:v", "1",

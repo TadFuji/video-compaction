@@ -227,4 +227,70 @@ final class UnitTests: XCTestCase {
         )
         XCTAssertTrue(oddWidth.hasOddCodedDimensions)
     }
+
+    func testCLIConfigParserDefaultsAndOptions() throws {
+        let baseDir = URL(fileURLWithPath: "/tmp", isDirectory: true)
+        let parsed = try CLIConfigParser.parse(
+            arguments: [
+                "--profile", "av1",
+                "--speed", "balanced",
+                "--quality", "archival",
+                "--audio", "copy",
+                "--output-dir", "out_videos",
+                "--json",
+                "sample1.mov",
+                "sample2.mp4"
+            ],
+            currentDirectoryURL: baseDir
+        )
+
+        XCTAssertEqual(parsed.settings.profile, .youtubeAV1)
+        XCTAssertEqual(parsed.settings.speedPreset, .balanced)
+        XCTAssertEqual(parsed.settings.qualityTarget, .archival)
+        XCTAssertEqual(parsed.settings.audioMode, .copyOriginal)
+        XCTAssertEqual(parsed.settings.outputDestinationMode, .customFolder)
+        XCTAssertEqual(parsed.settings.customOutputDirectoryPath, "/tmp/out_videos")
+        XCTAssertTrue(parsed.jsonOutput)
+        XCTAssertEqual(parsed.inputs.map(\.lastPathComponent), ["sample1.mov", "sample2.mp4"])
+
+        XCTAssertThrowsError(try CLIConfigParser.parse(arguments: ["--profile", "unknown", "a.mp4"])) { error in
+            XCTAssertTrue(error is CLIParseError)
+        }
+        XCTAssertThrowsError(try CLIConfigParser.parse(arguments: ["--json"])) { error in
+            XCTAssertEqual(error as? CLIParseError, .missingInputFiles)
+        }
+    }
+
+    func testAsyncSemaphoreEnforcesConcurrencyLimit() async {
+        actor Counter {
+            var active = 0
+            var maxObserved = 0
+            func enter() {
+                active += 1
+                if active > maxObserved { maxObserved = active }
+            }
+            func leave() {
+                active -= 1
+            }
+        }
+
+        let semaphore = AsyncSemaphore(limit: 2)
+        let counter = Counter()
+
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<8 {
+                group.addTask {
+                    await semaphore.withPermit {
+                        await counter.enter()
+                        try? await Task.sleep(nanoseconds: 25_000_000)
+                        await counter.leave()
+                    }
+                }
+            }
+        }
+
+        let maxObserved = await counter.maxObserved
+        XCTAssertLessThanOrEqual(maxObserved, 2)
+        XCTAssertGreaterThanOrEqual(maxObserved, 1)
+    }
 }

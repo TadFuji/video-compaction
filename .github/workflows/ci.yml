@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, Test, and Package (macOS)
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install FFmpeg via Homebrew
+        run: |
+          brew update
+          brew install ffmpeg
+          ffmpeg -version | sed -n '1,5p'
+          ffmpeg -filters 2>/dev/null | grep libvmaf
+
+      - name: Run unit and real-video integration tests
+        run: swift test
+
+      - name: Build release .app bundle and CLI
+        run: ./scripts/build_app.sh
+
+      - name: Verify codesign and CLI smoke test
+        run: |
+          codesign --verify --verbose dist/VideoCompactor.app
+          ./dist/video-compactor --version
+          ./dist/video-compactor --help >/dev/null

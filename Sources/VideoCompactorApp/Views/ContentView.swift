@@ -74,6 +74,8 @@ struct ContentView: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                    .help("完了・スキップ済みの動画を一覧から取り除きます (⌘K)")
+                    .accessibilityLabel("完了済みの動画を整理")
                 }
             }
 
@@ -127,6 +129,8 @@ struct ContentView: View {
                     viewModel.openFilePicker()
                 }
                 .buttonStyle(.bordered)
+                .help("圧縮したい動画ファイルやフォルダを追加します (⌘O)")
+                .accessibilityLabel("動画ファイルまたはフォルダを追加")
 
                 Spacer()
 
@@ -135,12 +139,16 @@ struct ContentView: View {
                         viewModel.cancelCurrentAndQueue()
                     }
                     .buttonStyle(.bordered)
+                    .help("実行中の圧縮処理を安全に中止します (⌘.)")
+                    .accessibilityLabel("実行中の処理を中止")
                 } else {
                     Button("圧縮を開始（\(viewModel.queuedCount)件）") {
                         viewModel.startQueue()
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(viewModel.queuedCount == 0 || viewModel.environmentWarning != nil)
+                    .help("待機中の動画を順番に極限圧縮します (⌘R)")
+                    .accessibilityLabel("待機中の動画の圧縮を開始")
                 }
             }
         }

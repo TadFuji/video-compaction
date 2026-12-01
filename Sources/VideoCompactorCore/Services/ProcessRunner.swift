@@ -99,6 +99,7 @@ public enum ProcessRunner {
                         let process = Process()
                         process.executableURL = executable
                         process.arguments = arguments
+                        process.standardInput = FileHandle.nullDevice
 
                         let stdoutPipe = Pipe()
                         let stderrPipe = Pipe()

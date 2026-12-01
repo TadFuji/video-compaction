@@ -19,6 +19,7 @@ public final class AppViewModel {
 
     private var activeCancellationBox: ProcessCancellationBox?
     private var queueTask: Task<Void, Never>?
+    private let probeSemaphore = AsyncSemaphore(limit: 3)
 
     private static let settingsDefaultsKey = "VideoCompactor.CompressionSettings.v1"
 
@@ -122,7 +123,9 @@ public final class AppViewModel {
 
     private func probeJobMetadata(jobID: UUID, url: URL) async {
         guard let tools = try? ToolLocator.locate() else { return }
-        guard let info = try? await MediaProbeService.probe(url: url, ffprobeURL: tools.ffprobeURL) else { return }
+        guard let info = await probeSemaphore.withPermit({
+            try? await MediaProbeService.probe(url: url, ffprobeURL: tools.ffprobeURL)
+        }) else { return }
         guard let idx = jobs.firstIndex(where: { $0.id == jobID }) else { return }
         if jobs[idx].mediaInfo == nil {
             jobs[idx].mediaInfo = info

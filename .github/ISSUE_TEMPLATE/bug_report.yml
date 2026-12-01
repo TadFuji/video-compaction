@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug or unexpected compression behavior
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue! Please provide as much detail as possible so we can reproduce it.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly (e.g., crash, wrong dimensions, VMAF error, upload failure).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Select profile ...
+        2. Drop video ...
+        3. Click Compress ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Please share your macOS version, chip, and FFmpeg version.
+      value: |
+        - macOS version:
+        - Chip (e.g., Apple M5 / M3 / Intel):
+        - FFmpeg version (`ffmpeg -version | head -n 1`):
+        - Interface used (GUI app / `video-compactor` CLI):
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Source Video Info (optional)
+      description: Output of `ffprobe -hide_banner <your-video>` if shareable.

@@ -3,11 +3,15 @@ import AppKit
 import Foundation
 
 guard CommandLine.arguments.count >= 2 else {
-    fputs("Usage: generate_icon.swift <output.icns>\n", stderr)
+    fputs("Usage: generate_icon.swift <output.icns> [--png <output.png>]\n", stderr)
     exit(1)
 }
 
 let outputIcnsPath = CommandLine.arguments[1]
+var outputPngPath: String?
+if CommandLine.arguments.count >= 4 && CommandLine.arguments[2] == "--png" {
+    outputPngPath = CommandLine.arguments[3]
+}
 let fm = FileManager.default
 let tempIconsetURL = fm.temporaryDirectory.appendingPathComponent("VideoCompactor-\(UUID().uuidString).iconset", isDirectory: true)
 try fm.createDirectory(at: tempIconsetURL, withIntermediateDirectories: true)
@@ -124,4 +128,14 @@ try proc.run()
 proc.waitUntilExit()
 if proc.terminationStatus != 0 {
     exit(proc.terminationStatus)
+}
+
+if let outputPngPath {
+    let pngURL = URL(fileURLWithPath: outputPngPath)
+    try fm.createDirectory(at: pngURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let rep = renderIcon(size: 512)
+    guard let png = rep.representation(using: .png, properties: [:]) else {
+        fatalError("Failed to generate 512x512 PNG")
+    }
+    try png.write(to: pngURL)
 }
